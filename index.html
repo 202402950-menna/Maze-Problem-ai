@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Maze Solver</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="scanlines"></div>
+  <div class="noise"></div>
+
+  <header>
+    <div class="header-left">
+      <span class="logo-bracket">[</span>
+      <span class="logo-text">MAZE<span class="accent">_</span>SOLVER</span>
+      <span class="logo-bracket">]</span>
+    </div>
+    <div class="header-right">
+      <span class="status-dot"></span>
+      <span class="status-text">SYSTEM ONLINE</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT PANEL: Controls -->
+    <aside class="panel panel-left">
+      <div class="panel-title">
+        <span class="panel-icon">◈</span> CONTROL_MODULE
+      </div>
+
+      <section class="control-group">
+        <label class="ctrl-label">MAZE_SIZE</label>
+        <div class="slider-wrap">
+          <input type="range" id="mazeSize" min="10" max="40" value="21" step="2" />
+          <span class="slider-val" id="mazeSizeVal">21×21</span>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <label class="ctrl-label">ALGORITHM_SELECT</label>
+        <div class="algo-list" id="algoList">
+          <div class="algo-item active" data-algo="bfs">
+            <span class="algo-tag">BFS</span>
+            <span class="algo-name">Breadth-First Search</span>
+          </div>
+          <div class="algo-item" data-algo="dfs">
+            <span class="algo-tag">DFS</span>
+            <span class="algo-name">Depth-First Search</span>
+          </div>
+          <div class="algo-item" data-algo="ucs">
+            <span class="algo-tag">UCS</span>
+            <span class="algo-name">Uniform Cost Search</span>
+          </div>
+          <div class="algo-item" data-algo="gbfs">
+            <span class="algo-tag">GBF</span>
+            <span class="algo-name">Greedy Best-First</span>
+          </div>
+          <div class="algo-item" data-algo="astar">
+            <span class="algo-tag">A*</span>
+            <span class="algo-name">A* Search</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <label class="ctrl-label">SPEED_CONTROL</label>
+        <div class="slider-wrap">
+          <input type="range" id="speed" min="1" max="5" value="3" step="1" />
+          <span class="slider-val" id="speedVal">×3</span>
+        </div>
+      </section>
+
+      <section class="btn-group">
+        <button class="btn btn-primary" id="btnGenerate">
+          <span class="btn-icon">⟳</span> GENERATE_MAZE
+        </button>
+        <button class="btn btn-accent" id="btnSolve" disabled>
+          <span class="btn-icon">▶</span> SOLVE
+        </button>
+        <button class="btn btn-secondary" id="btnReset" disabled>
+          <span class="btn-icon">◼</span> RESET
+        </button>
+      </section>
+
+      <!-- Prolog Knowledge Base Display -->
+      <section class="control-group prolog-section">
+        <label class="ctrl-label">PROLOG_KB <span class="badge">ACADEMIC</span></label>
+        <div class="code-box" id="prologDisplay">
+          <span class="code-comment">% Awaiting maze generation...</span>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER: Maze Canvas -->
+    <section class="panel panel-center">
+      <div class="panel-title">
+        <span class="panel-icon">◈</span> MAZE_ENVIRONMENT
+        <span class="coord-display" id="coordDisplay">GRID: --×--</span>
+      </div>
+      <div class="maze-wrapper">
+        <canvas id="mazeCanvas"></canvas>
+        <div class="maze-overlay" id="mazeOverlay">
+          <div class="overlay-text">
+            <div class="overlay-icon">⬡</div>
+            <div>GENERATE MAZE TO BEGIN</div>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot start"></span>START</div>
+        <div class="legend-item"><span class="legend-dot goal"></span>GOAL</div>
+        <div class="legend-item"><span class="legend-dot explored"></span>EXPLORED</div>
+        <div class="legend-item"><span class="legend-dot path"></span>PATH</div>
+        <div class="legend-item"><span class="legend-dot wall"></span>WALL</div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Stats & Lisp -->
+    <aside class="panel panel-right">
+      <div class="panel-title">
+        <span class="panel-icon">◈</span> ANALYTICS_MODULE
+      </div>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">PATH_LENGTH</div>
+          <div class="stat-value" id="statPath">--</div>
+          <div class="stat-unit">nodes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">EXPLORED</div>
+          <div class="stat-value" id="statExplored">--</div>
+          <div class="stat-unit">nodes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">EXEC_TIME</div>
+          <div class="stat-value" id="statTime">--</div>
+          <div class="stat-unit">ms</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">EFFICIENCY</div>
+          <div class="stat-value" id="statEff">--</div>
+          <div class="stat-unit">%</div>
+        </div>
+      </section>
+
+      <!-- Algorithm Comparison -->
+      <section class="control-group">
+        <label class="ctrl-label">ALGO_COMPARISON <span class="badge">LIVE</span></label>
+        <div class="comparison-table" id="compTable">
+          <div class="comp-row header">
+            <span>ALGO</span><span>PATH</span><span>EXP</span><span>TIME</span>
+          </div>
+          <div class="comp-row" id="comp-bfs"><span>BFS</span><span>--</span><span>--</span><span>--</span></div>
+          <div class="comp-row" id="comp-dfs"><span>DFS</span><span>--</span><span>--</span><span>--</span></div>
+          <div class="comp-row" id="comp-ucs"><span>UCS</span><span>--</span><span>--</span><span>--</span></div>
+          <div class="comp-row" id="comp-gbfs"><span>GBF</span><span>--</span><span>--</span><span>--</span></div>
+          <div class="comp-row" id="comp-astar"><span>A*</span><span>--</span><span>--</span><span>--</span></div>
+        </div>
+      </section>
+
+      <!-- Lisp pseudocode display -->
+      <section class="control-group lisp-section">
+        <label class="ctrl-label">LISP_ENGINE <span class="badge">ACADEMIC</span></label>
+        <div class="code-box lisp-box" id="lispDisplay">
+          <span class="code-comment">; Select algorithm to view LISP implementation...</span>
+        </div>
+      </section>
+
+      <!-- Terminal Log -->
+      <section class="control-group">
+        <label class="ctrl-label">SYSTEM_LOG</label>
+        <div class="terminal-log" id="terminalLog">
+          <div class="log-line">&gt; System initialized.</div>
+          <div class="log-line">&gt; Awaiting input...</div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
